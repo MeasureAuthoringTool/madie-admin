@@ -13,12 +13,30 @@ $header-background: #f5f5f5;
     margin-bottom: 2px;
     padding: 24px;
     display: flex;
-    justify-content: flex-end;
+    justify-content: flex-start;
     align-items: flex-start;
     gap: 12px;
     background: #fff;
     border-radius: 4px;
     box-shadow: 0 1px 3px rgb(0 0 0 / 8%), 0 1px 2px rgb(0 0 0 / 4%);
+  }
+
+  .value-set-update-action {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+
+    > button {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    > p {
+      max-width: 760px;
+      margin: 0;
+      font-size: 12px;
+    }
   }
 
   .no-value-sets-message {

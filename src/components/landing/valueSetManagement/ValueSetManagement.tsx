@@ -22,7 +22,7 @@ import VSEDialog, { EditValueSetFormValues } from "./VSEDialog";
 import AddValueSetDialog, {
   type AddValueSetFormValues,
 } from "./AddValueSetDialog";
-import { InputAdornment, IconButton } from "@mui/material";
+import { InputAdornment, IconButton, Typography } from "@mui/material";
 import { Trash2 } from "lucide-react";
 import ClearIcon from "@mui/icons-material/Clear";
 import SearchIcon from "@mui/icons-material/Search";
@@ -336,12 +336,23 @@ export default function ValueSetManagement() {
         >
           Add New Valueset Data
         </Button>
-        <Button
-          data-testid="update-vses-data-button"
-          onClick={handleUpdateValueSets}
-        >
-          Update VSES Data
-        </Button>
+        <div className="value-set-update-action">
+          <Button
+            data-testid="update-vses-data-button"
+            onClick={handleUpdateValueSets}
+          >
+            Update VSES Data
+          </Button>
+          <Typography component="p" data-testid="update-vses-guidance">
+            Update VSES Data refreshes the stored FHIR value set expansions for
+            the value sets identified from installed implementation guides. VSES
+            data is automatically updated each Monday morning. Use Update VSES
+            Data to manually refresh the data outside of the scheduled update
+            when needed. Note: Manually modified valuesets are excluded from the
+            VSES Bulk update process to prevent manual changes from being
+            overwritten.
+          </Typography>
+        </div>
       </div>
       {/* to put in later likely when sticky styling is required. */}
       {/* <div style={{ overflow: "auto", maxHeight: "800px" }}> */}

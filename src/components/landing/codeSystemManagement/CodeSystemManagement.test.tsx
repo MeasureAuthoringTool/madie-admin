@@ -1110,6 +1110,29 @@ describe("CodeSystemManagement", () => {
 
     await userEvent.click(screen.getByTestId("add-code-system-button"));
 
+    expect(
+      screen.getByText("Utilized in CQL Builder and test case Builder")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Title optional and not utilized in MADiE")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Enter the OID in the format urn:oid:\[OID\]/)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Check this box if the code system can be found in VSAC."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "VSAC Version is required if codesystem is found in VSAC"
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Selecting Latest identifies this record/)
+    ).toBeInTheDocument();
+
     const saveButton = screen.getByTestId("add-code-system-save-button");
     expect(saveButton).toBeDisabled();
 
@@ -1422,6 +1445,28 @@ describe("CodeSystemManagement", () => {
       expect(
         screen.getByRole("checkbox", { name: "Available in VSAC" })
       ).toBeChecked();
+      expect(
+        screen.getByText("Utilized in CQL Builder and test case Builder")
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText("Title optional and not utilized in MADiE")
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(/Enter the OID in the format urn:oid:\[OID\]/)
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          "Check this box if the code system can be found in VSAC."
+        )
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          "VSAC Version is required if codesystem is found in VSAC"
+        )
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(/Selecting Latest identifies this record/)
+      ).toBeInTheDocument();
     });
 
     it("keeps save disabled until existing data is changed, and disables it again when a required field is cleared", async () => {

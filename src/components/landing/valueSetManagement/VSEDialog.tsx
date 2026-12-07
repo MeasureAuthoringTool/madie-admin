@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { MadieDialog, TextField } from "@madie/madie-design-system/dist/react";
-import { DialogContent, Typography } from "@mui/material";
+import { DialogContent, Link, Typography } from "@mui/material";
 import { Box } from "@mui/system";
 import { useFormik } from "formik";
 import { MadieJsonEditor } from "@madie/madie-editor";
@@ -191,6 +191,18 @@ export default function VSEDialog(props: ModalProps) {
               {unavailableMessage}
             </div>
           )}
+          <Typography component="p" sx={{ fontSize: 14, marginTop: "8px" }}>
+            If an expansion cannot be generated, provide a ValueSet resource
+            with an empty expansion. View an example of a ValueSet resource with
+            an empty expansion on{" "}
+            <Link
+              href="https://confluence.cms.gov/spaces/MAT/pages/1743804073/Valueset+Expansion+Too+Large+Example"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Confluence
+            </Link>
+          </Typography>
           <div
             id="edit-value-set-json-editor"
             data-testid="edit-value-set-json-editor"

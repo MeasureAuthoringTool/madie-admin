@@ -134,6 +134,7 @@ const CodeSystemDialog = ({
           size="small"
           error={formik.touched.name && Boolean(formik.errors.name)}
           helperText={formik.touched.name && formik.errors.name}
+          recommendation="Utilized in CQL Builder and test case Builder"
         />
       </Box>
 
@@ -148,6 +149,7 @@ const CodeSystemDialog = ({
           }}
           placeholder="Enter Title"
           size="small"
+          recommendation="Title optional and not utilized in MADiE"
         />
       </Box>
 
@@ -204,7 +206,7 @@ const CodeSystemDialog = ({
           size="small"
           error={formik.touched.oid && Boolean(formik.errors.oid)}
           helperText={formik.touched.oid && formik.errors.oid}
-          recommendation="Enter N/A if the OID is not available"
+          recommendation="Enter the OID in the format urn:oid:[OID]. If an OID does not exist for the code system, enter N/A."
         />
       </Box>
 
@@ -226,7 +228,17 @@ const CodeSystemDialog = ({
               }}
             />
           }
-          label="In VSAC?"
+          label={
+            <Box>
+              <span>In VSAC?</span>
+              <Typography
+                component="span"
+                sx={{ display: "block", fontSize: 12, marginTop: "4px" }}
+              >
+                Check this box if the code system can be found in VSAC.
+              </Typography>
+            </Box>
+          }
         />
         <TextField
           {...formik.getFieldProps("vsacVersion")}
@@ -239,6 +251,7 @@ const CodeSystemDialog = ({
           placeholder="Enter VSAC Version"
           size="small"
           disabled={!formik.values.isInVsac}
+          recommendation="VSAC Version is required if codesystem is found in VSAC"
         />
       </Box>
 
@@ -260,7 +273,19 @@ const CodeSystemDialog = ({
               }}
             />
           }
-          label="Latest?"
+          label={
+            <Box>
+              <span>Latest?</span>
+              <Typography
+                component="span"
+                sx={{ display: "block", fontSize: 12, marginTop: "4px" }}
+              >
+                Selecting Latest identifies this record as the latest version of
+                the code system. When saved, other versions of the same code
+                system will no longer be identified as Latest.
+              </Typography>
+            </Box>
+          }
         />
       </Box>
     </MadieDialog>

@@ -80,6 +80,21 @@ describe("AddValueSetDialog", () => {
     expect(screen.getByTestId("mock-monaco-editor")).toBeInTheDocument();
   });
 
+  it("displays expansion guidance with a new-tab Confluence link", () => {
+    renderDialog();
+
+    expect(
+      screen.getByText(/If an expansion cannot be generated/)
+    ).toBeInTheDocument();
+    const link = screen.getByRole("link", { name: "Confluence" });
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(link).toHaveAttribute(
+      "href",
+      "https://confluence.cms.gov/spaces/MAT/pages/1743804073/Valueset+Expansion+Too+Large+Example"
+    );
+  });
+
   it("disables the submit button while the form is invalid", async () => {
     renderDialog();
 

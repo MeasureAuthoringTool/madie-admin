@@ -37,7 +37,7 @@ export default function AdminHomePage() {
             type="A"
             size="standard"
             value="value-set-management"
-            label="Value Set Management"
+            label="FHIR Value Set Management"
             data-testid="value-set-management-tab"
           />
         </Tabs>
