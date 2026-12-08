@@ -35,9 +35,19 @@ import {
 import CodeSystemDialog, {
   type NewCodeSystemFormData,
 } from "./CodeSystemDialog";
-import { generateMissingVsacVersionReport } from "./codeSystemReport";
+import {
+  generateFailedCodeSystemReport,
+  generateMissingVsacVersionReport,
+} from "./codeSystemReport";
 
 const filterByOptions = ["Title", "Name", "Version", "Full URL"];
+
+// Which report the Reports dropdown was asked for.
+type CodeSystemReport =
+  | "ALL_CODE_SYSTEMS"
+  | "MISSING_VSAC_VERSION"
+  | "FAILED_CODE_SYSTEMS";
+
 const CODE_SYSTEM_JOB_ALREADY_RUNNING =
   "Code System update Job already running.";
 
@@ -126,45 +136,31 @@ export default function CodeSystemManagement() {
     setReportsAnchorEl(null);
   };
 
-  const handleExportCodeSystems = (missingVsacVersion = false): void => {
+  const handleExportCodeSystems = (
+    report: CodeSystemReport = "ALL_CODE_SYSTEMS"
+  ): void => {
     handleReportsMenuClose();
     setExporting(true);
     exportAbortControllerRef.current = new AbortController();
+    const { signal } = exportAbortControllerRef.current;
 
-    const exportPromise = missingVsacVersion
-      ? generateMissingVsacVersionReport(
-          terminologyServiceApi,
-          exportAbortControllerRef.current.signal
-        )
-      : terminologyServiceApi.exportCodeSystems(
-          {},
-          exportAbortControllerRef.current.signal
-        );
+    const exportPromise =
+      report === "MISSING_VSAC_VERSION"
+        ? generateMissingVsacVersionReport(terminologyServiceApi, signal)
+        : report === "FAILED_CODE_SYSTEMS"
+        ? generateFailedCodeSystemReport(terminologyServiceApi, signal)
+        : terminologyServiceApi.exportCodeSystems({}, signal);
 
     exportPromise
       .then((excelBlob) => {
-        downloadBlobAsFile(
-          excelBlob,
-          missingVsacVersion
-            ? buildTimestampedExportFileName(
-                "Code_Systems_Missing_VSAC_Version_In_MADiE",
-                new Date(),
-                "xlsx",
-                "UTC"
-              )
-            : buildTimestampedExportFileName("CodeSystemsExport")
-        );
+        downloadBlobAsFile(excelBlob, exportFileName(report));
 
         setToastType("success");
-        setToastMessage(
-          missingVsacVersion
-            ? "Code Systems Missing VSAC Version report exported successfully"
-            : "All Code Systems report exported successfully"
-        );
+        setToastMessage(`${reportLabels[report]} report exported successfully`);
         setToastOpen(true);
       })
       .catch((err) => {
-        if (!(err instanceof Error && err.name === "AbortError")) {
+        if (!isAbortError(err)) {
           setToastType("danger");
           setToastMessage(
             err instanceof Error
@@ -601,9 +597,15 @@ export default function CodeSystemManagement() {
               </MenuItem>
               <MenuItem
                 data-testid="code-system-report-missing-vsac-version"
-                onClick={() => handleExportCodeSystems(true)}
+                onClick={() => handleExportCodeSystems("MISSING_VSAC_VERSION")}
               >
                 Code Systems Missing VSAC Version
+              </MenuItem>
+              <MenuItem
+                data-testid="code-system-report-failed-code-systems"
+                onClick={() => handleExportCodeSystems("FAILED_CODE_SYSTEMS")}
+              >
+                Failed Code System Report
               </MenuItem>
             </Menu>
           </div>
@@ -837,6 +839,42 @@ export default function CodeSystemManagement() {
         }
       />
     </div>
+  );
+}
+
+const reportLabels: Record<CodeSystemReport, string> = {
+  ALL_CODE_SYSTEMS: "All Code Systems",
+  MISSING_VSAC_VERSION: "Code Systems Missing VSAC Version",
+  FAILED_CODE_SYSTEMS: "Failed Code System",
+};
+
+function exportFileName(report: CodeSystemReport): string {
+  switch (report) {
+    case "MISSING_VSAC_VERSION":
+      return buildTimestampedExportFileName(
+        "Code_Systems_Missing_VSAC_Version_In_MADiE",
+        new Date(),
+        "xlsx",
+        "UTC"
+      );
+    case "FAILED_CODE_SYSTEMS":
+      return buildTimestampedExportFileName(
+        "Failed_Code_Systems",
+        new Date(),
+        "xlsx",
+        "UTC"
+      );
+    default:
+      return buildTimestampedExportFileName("CodeSystemsExport");
+  }
+}
+
+// An export cancelled on unmount: AbortError from the report generators,
+// CanceledError from an aborted axios request.
+function isAbortError(err: unknown): boolean {
+  return (
+    err instanceof Error &&
+    (err.name === "AbortError" || err.name === "CanceledError")
   );
 }
 
