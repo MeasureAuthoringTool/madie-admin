@@ -481,6 +481,7 @@ declare module "@madie/madie-util" {
       inCorrectVersion: string;
       correctVersion: string;
       draftVersion: string;
+      intendedFinalVersion?: string;
     }) => Promise<void>;
     isSubmitting?: boolean;
   }): React.ReactElement | null;
@@ -558,6 +559,7 @@ declare module "@madie/madie-util" {
       library: CqlLibrary;
       inCorrectVersion: string;
       draftVersion: string;
+      intendedFinalVersion?: string;
     }) => Promise<void>;
     isSubmitting?: boolean;
   }): JSX.Element | null;
