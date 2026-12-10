@@ -8,7 +8,10 @@ import {
   useTerminologyServiceApi,
 } from "@madie/madie-util";
 import userEvent from "@testing-library/user-event";
-import { generateMissingVsacVersionReport } from "./codeSystemReport";
+import {
+  generateFailedCodeSystemReport,
+  generateMissingVsacVersionReport,
+} from "./codeSystemReport";
 import { downloadBlobAsFile } from "../../common/exportUtils";
 
 jest.mock("./codeSystemReport");
@@ -35,7 +38,9 @@ describe("CodeSystemManagement", () => {
   const mockCreateCodeSystem = jest.fn();
   const mockUpdateCodeSystem = jest.fn();
   const mockDeleteCodeSystem = jest.fn();
+  const mockGetFailedCodeSystemRuns = jest.fn();
   const mockGenerateReport = generateMissingVsacVersionReport as jest.Mock;
+  const mockGenerateFailedReport = generateFailedCodeSystemReport as jest.Mock;
 
   const existingCodeSystem = {
     id: "cs-1",
@@ -75,6 +80,9 @@ describe("CodeSystemManagement", () => {
     mockDeleteCodeSystem.mockResolvedValue({});
     mockExportCodeSystems.mockResolvedValue(new Blob(["code systems"]));
     mockGenerateReport.mockResolvedValue(new Blob(["missing VSAC versions"]));
+    mockGenerateFailedReport.mockResolvedValue(
+      new Blob(["failed code systems"])
+    );
 
     (useTerminologyServiceApi as jest.Mock).mockReturnValue({
       triggerUpdateCodeSystems: mockTrigger,
@@ -84,6 +92,7 @@ describe("CodeSystemManagement", () => {
       createCodeSystem: mockCreateCodeSystem,
       updateCodeSystem: mockUpdateCodeSystem,
       deleteCodeSystem: mockDeleteCodeSystem,
+      getFailedCodeSystemRuns: mockGetFailedCodeSystemRuns,
     });
   });
 
@@ -766,14 +775,91 @@ describe("CodeSystemManagement", () => {
     expect(mockGenerateReport).not.toHaveBeenCalled();
   });
 
-  it("places the missing VSAC version report below All Code Systems", async () => {
+  it("places the missing VSAC version and failed code system reports below All Code Systems", async () => {
     render(<CodeSystemManagement />);
     await userEvent.click(screen.getByTestId("code-system-reports-button"));
 
     expect(
       screen.getAllByRole("menuitem").map((item) => item.textContent)
-    ).toEqual(["All Code Systems", "Code Systems Missing VSAC Version"]);
+    ).toEqual([
+      "All Code Systems",
+      "Code Systems Missing VSAC Version",
+      "Failed Code System Report",
+    ]);
   });
+
+  it("downloads the failed code system report with the required filename", async () => {
+    const blob = new Blob(["failed code systems"]);
+    mockGenerateFailedReport.mockResolvedValueOnce(blob);
+    render(<CodeSystemManagement />);
+
+    await userEvent.click(screen.getByTestId("code-system-reports-button"));
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Failed Code System Report" })
+    );
+
+    await waitFor(() => {
+      expect(downloadBlobAsFile).toHaveBeenCalledWith(
+        blob,
+        expect.stringMatching(/^Failed_Code_Systems_\d{8}_\d{6}\.xlsx$/)
+      );
+    });
+    expect(mockGenerateFailedReport).toHaveBeenCalledWith(
+      expect.objectContaining({
+        getFailedCodeSystemRuns: mockGetFailedCodeSystemRuns,
+      }),
+      expect.any(AbortSignal)
+    );
+    expect(mockGenerateReport).not.toHaveBeenCalled();
+    expect(mockExportCodeSystems).not.toHaveBeenCalled();
+    expect(
+      screen.getByText("Failed Code System report exported successfully")
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem")).not.toBeInTheDocument();
+  });
+
+  it("shows an error when the failed code system report cannot be generated", async () => {
+    mockGenerateFailedReport.mockRejectedValueOnce(
+      new Error("Unable to retrieve the failed code systems")
+    );
+    render(<CodeSystemManagement />);
+
+    await userEvent.click(screen.getByTestId("code-system-reports-button"));
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Failed Code System Report" })
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("Unable to retrieve the failed code systems")
+      ).toBeInTheDocument();
+    });
+    expect(downloadBlobAsFile).not.toHaveBeenCalled();
+    expect(screen.getByTestId("code-system-reports-button")).not.toBeDisabled();
+  });
+
+  it.each(["AbortError", "CanceledError"])(
+    "stays quiet when the failed code system report is cancelled with a %s",
+    async (name) => {
+      const cancelled = new Error("cancelled");
+      cancelled.name = name;
+      mockGenerateFailedReport.mockRejectedValueOnce(cancelled);
+      render(<CodeSystemManagement />);
+
+      await userEvent.click(screen.getByTestId("code-system-reports-button"));
+      await userEvent.click(
+        screen.getByRole("menuitem", { name: "Failed Code System Report" })
+      );
+
+      await waitFor(() => {
+        expect(
+          screen.getByTestId("code-system-reports-button")
+        ).not.toBeDisabled();
+      });
+      expect(downloadBlobAsFile).not.toHaveBeenCalled();
+      expect(screen.queryByText("cancelled")).not.toBeInTheDocument();
+    }
+  );
 
   it("downloads the missing VSAC version report with the required filename", async () => {
     const blob = new Blob(["missing VSAC versions"]);
