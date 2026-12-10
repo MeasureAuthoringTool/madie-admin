@@ -39,7 +39,7 @@ describe("AdminHomePage", () => {
     expect(tab).toHaveAttribute("aria-selected", "true");
   });
 
-  test("renders Code System Management and Value Set Management tabs", () => {
+  test("renders Code System Management and FHIR Value Set Management tabs", () => {
     render(<AdminHomePage />);
 
     expect(
@@ -47,7 +47,7 @@ describe("AdminHomePage", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Code System Management")).toBeInTheDocument();
     expect(screen.getByTestId("value-set-management-tab")).toBeInTheDocument();
-    expect(screen.getByText("Value Set Management")).toBeInTheDocument();
+    expect(screen.getByText("FHIR Value Set Management")).toBeInTheDocument();
   });
 
   test("renders CodeSystemManagement component when Code System Management tab is clicked", () => {

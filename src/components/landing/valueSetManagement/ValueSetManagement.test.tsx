@@ -75,11 +75,14 @@ describe("ValueSetManagement", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders the update button with the default label", () => {
+  it("renders the update button with the default label and guidance", () => {
     render(<ValueSetManagement />);
     const button = screen.getByTestId("update-vses-data-button");
     expect(button).toBeInTheDocument();
     expect(button).toHaveTextContent("Update VSES Data");
+    expect(screen.getByTestId("update-vses-guidance")).toHaveTextContent(
+      "Update VSES Data refreshes the stored FHIR value set expansions for the value sets identified from installed implementation guides. VSES data is automatically updated each Monday morning. Use Update VSES Data to manually refresh the data outside of the scheduled update when needed. Note: Manually modified valuesets are excluded from the VSES Bulk update process to prevent manual changes from being overwritten."
+    );
   });
 
   it("renders the Add Value Set button", () => {
