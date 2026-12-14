@@ -42,7 +42,6 @@ import {
 
 const filterByOptions = ["Title", "Name", "Version", "Full URL"];
 
-// Which report the Reports dropdown was asked for.
 type CodeSystemReport =
   | "ALL_CODE_SYSTEMS"
   | "MISSING_VSAC_VERSION"
@@ -869,8 +868,6 @@ function exportFileName(report: CodeSystemReport): string {
   }
 }
 
-// An export cancelled on unmount: AbortError from the report generators,
-// CanceledError from an aborted axios request.
 function isAbortError(err: unknown): boolean {
   return (
     err instanceof Error &&

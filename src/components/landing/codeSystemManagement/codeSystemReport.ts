@@ -5,15 +5,12 @@ import type {
   TerminologyServiceApi,
 } from "@madie/madie-util";
 
-// Job runs covered by the Failed Code System Report (one worksheet per run).
 export const FAILED_CODE_SYSTEM_REPORT_RUNS = 4;
 
 const NO_FAILED_CODE_SYSTEMS = "No Failed or Skipped Code Systems";
 const NO_JOB_RUNS = "No Code System Update Job Runs";
 const NO_JOB_RUNS_SHEET = "No Job Runs";
 const UNKNOWN_RUN_DATE = "Unknown Run Date";
-// Keyed by the status recorded on the job run, so an unrecognised status is
-// shown as-is rather than silently dropped.
 const STATUS_LABELS: Record<string, string> = {
   FAILED: "Failed",
   SKIPPED: "Skipped",
@@ -129,11 +126,6 @@ const uniqueWorksheetName = (name: string, taken: Set<string>): string => {
 const statusLabel = (status: FailedCodeSystem["status"]): string =>
   STATUS_LABELS[status] ?? status ?? "";
 
-/**
- * Failed Code System Report: one worksheet per recent code system update job
- * run, newest run first, listing every code system that failed or was skipped
- * during that run.
- */
 export const generateFailedCodeSystemReport = async (
   terminologyServiceApi: Pick<TerminologyServiceApi, "getFailedCodeSystemRuns">,
   signal: AbortSignal,
@@ -150,12 +142,9 @@ export const generateFailedCodeSystemReport = async (
 
   const workbook = new Workbook();
   if (!runs.length) {
-    // A workbook needs at least one worksheet to be a readable .xlsx.
     workbook.addWorksheet(NO_JOB_RUNS_SHEET).getCell("A1").value = NO_JOB_RUNS;
   } else {
     const takenNames = new Set<string>();
-    // The service returns the newest run first; sort defensively so the
-    // worksheet order does not depend on the response order.
     [...runs]
       .sort((a, b) => runTime(b) - runTime(a))
       .forEach((run) => addRunWorksheet(workbook, run, takenNames));
@@ -166,7 +155,6 @@ export const generateFailedCodeSystemReport = async (
   return new Blob([buffer], { type: XLSX_MEDIA_TYPE });
 };
 
-// Undated runs sort last.
 const runTime = (run: FailedCodeSystemRun): number => {
   const startedAt = run.startedAt ? new Date(run.startedAt).getTime() : NaN;
   return Number.isNaN(startedAt) ? -Infinity : startedAt;
