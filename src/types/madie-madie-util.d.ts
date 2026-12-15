@@ -34,6 +34,26 @@ declare module "@madie/madie-util" {
     completedAt?: string;
   }
 
+  export enum FailedCodeSystemStatus {
+    FAILED = "FAILED",
+    SKIPPED = "SKIPPED",
+  }
+
+  export interface FailedCodeSystem {
+    fullUrl?: string;
+    version?: string;
+    status: FailedCodeSystemStatus;
+    message?: string;
+  }
+
+  export interface FailedCodeSystemRun {
+    jobId: string;
+    startedAt: string;
+    completedAt?: string;
+    status: CodeSystemJobStatus;
+    codeSystems: FailedCodeSystem[];
+  }
+
   export interface Version {
     fhirVersion: string;
     vsacVersion?: string;
@@ -267,6 +287,10 @@ declare module "@madie/madie-util" {
 
     triggerUpdateCodeSystems(): Promise<void>;
     getCodeSystemJobStatus(): Promise<CodeSystemJobState | undefined>;
+    getFailedCodeSystemRuns(
+      numberOfRuns?: number,
+      signal?: AbortSignal
+    ): Promise<FailedCodeSystemRun[]>;
     exportCodeSystems(
       exportRequest?: Record<string, unknown>,
       signal?: AbortSignal
