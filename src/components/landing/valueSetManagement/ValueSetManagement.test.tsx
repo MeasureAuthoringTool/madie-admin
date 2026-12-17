@@ -313,6 +313,22 @@ describe("ValueSetManagement", () => {
     expect(screen.getByText("Service is down")).toBeInTheDocument();
   });
 
+  it("shows the in-progress error toast when the update request conflicts", async () => {
+    mockUpdateValueSets.mockRejectedValueOnce(
+      new Error("VSES Data Update already in progress")
+    );
+
+    render(<ValueSetManagement />);
+    userEvent.click(screen.getByTestId("update-vses-data-button"));
+
+    expect(
+      await screen.findByTestId("update-vses-error-message")
+    ).toHaveTextContent("VSES Data Update already in progress");
+    expect(
+      screen.queryByTestId("update-vses-success-message")
+    ).not.toBeInTheDocument();
+  });
+
   it("falls back to the generic error message when the thrown value is not an Error", async () => {
     mockUpdateValueSets.mockRejectedValueOnce("unexpected string failure");
 
