@@ -3,23 +3,33 @@ import * as React from "react";
 // Stubs for the shared action-center icons that live in @madie/madie-util
 // (their real behavior is unit-tested there). Spread into a test's inline
 // `jest.mock("@madie/madie-util", ...)` factory as `mockMeasureActionStubs`.
-export const ExportAction = ({ onClick }: any) => (
-  <div>
-    <button data-testid="export-action-btn">Export</button>
-    <button
-      data-testid="executable-export-option"
-      onClick={() => onClick && onClick("Executable Export")}
-    >
-      Executable Export
-    </button>
-    <button
-      data-testid="publishable-export-option"
-      onClick={() => onClick && onClick("Publishable Export")}
-    >
-      Publishable Export
-    </button>
-  </div>
-);
+export const ExportAction = ({ onClick }: any) => {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <div>
+      <button
+        type="button"
+        data-testid="export-action-btn"
+        onClick={() => {
+          setOpen(true);
+        }}
+      >
+        Export
+      </button>
+      {open &&
+        ["Executable Export", "Publishable Export"].map((type) => (
+          <button
+            key={type}
+            type="button"
+            data-testid={`${type.toLowerCase().replace(" ", "-")}-option`}
+            onClick={() => onClick?.(type)}
+          >
+            {type}
+          </button>
+        ))}
+    </div>
+  );
+};
 export const ViewHRAction = ({ onClick }: any) => (
   <button data-testid="view-hr-action-btn" onClick={onClick}>
     View HR Action
